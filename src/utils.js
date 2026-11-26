@@ -37,7 +37,14 @@ export const addToCart = async (productId, quantity) => {
     return data;
 }
 
-//export const updateQuantity = async (productId, change) => {
-//    const response = await fetch(BASE_URL + "/cart/" + productId)
-//    method: "PATCH"
-//}
+export const updateQuantity = async (productId, change) => {
+    const response = await fetch(BASE_URL + "/cart/" + productId, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({change})
+    })
+    const data = await response.json()
+    return data;
+}
