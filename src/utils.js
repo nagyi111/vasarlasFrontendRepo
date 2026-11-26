@@ -1,0 +1,43 @@
+const BASE_URL = "http://localhost:8000"
+const port = 8000
+
+export const getProduct = async () => {
+    const response = await fetch(BASE_URL + "/products")
+    const data = await response.json()
+    return data;
+}
+
+export const getCategories = async () => {
+    const response = await fetch(BASE_URL + "/categ")
+    const data = await response.json()
+    return data;
+}
+
+export const getProductsByCategory = async (categId) => {
+    const response = await fetch(BASE_URL + "/products/" + categId)
+    const data = await response.json()
+    return data;
+}
+
+export const getCart = async () => {
+    const response = await fetch(BASE_URL + "/cart")
+    const data = await response.json()
+    return data;
+}
+
+export const addToCart = async (productId, quantity) => {
+    const response = await fetch(BASE_URL + "/cart", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({productId, quantity})
+    })
+    const data = await response.json()
+    return data;
+}
+
+//export const updateQuantity = async (productId, change) => {
+//    const response = await fetch(BASE_URL + "/cart/" + productId)
+//    method: "PATCH"
+//}
