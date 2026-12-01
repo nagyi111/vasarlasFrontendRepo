@@ -8,7 +8,7 @@ export const getProduct = async () => {
 }
 
 export const getCategories = async () => {
-    const response = await fetch(BASE_URL + "/categ")
+    const response = await fetch(BASE_URL + "/categories")
     const data = await response.json()
     return data;
 }
@@ -45,6 +45,20 @@ export const updateQuantity = async (productId, change) => {
         },
         body: JSON.stringify({change})
     })
+    const data = await response.json()
+    return data;
+}
+
+export const deleteProduct = async (productId) => {
+    const response = await fetch(BASE_URL + "/cart/" + productId,  {
+        method: "DELETE",
+    })
+    const data = await response.json()
+    return data;
+}
+
+export const getCartTotal = async () => {
+    const response = await fetch(BASE_URL + "/cart/total")
     const data = await response.json()
     return data;
 }
