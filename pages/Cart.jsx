@@ -1,12 +1,14 @@
 import React from 'react'
 import { useState, useEffect } from 'react'
-import { getCart, updateQuantity, deleteProduct, getCartTotal } from '../src/utils'
-import { Link } from 'react-router'
+import { getCart, updateQuantity, deleteProduct, getCartTotal, deleteCart } from '../src/utils'
+import { useNavigate } from 'react-router'
+import { MyMessage } from '../components/MyMessage'
 
 export const Cart = () => {
 
   const [cart, setCart] = useState([])
   const [total, setTotal] = useState(0)
+  const [message, setMessage] = useState("")
 
   useEffect(() => {
     getCart().then(data => setCart(data))
@@ -15,7 +17,7 @@ export const Cart = () => {
   console.log(cart)
 
   useEffect(() => {
-    getCartTotal().then(data => setTotal(data[0].vegosszeg))
+    getCartTotal().then(data => setTotal(data[0].vegosszeg ?? 0))
   }, [])
 
   console.log(total)
@@ -35,8 +37,18 @@ export const Cart = () => {
   }
 
   const handleTotal = () => {
-    getCartTotal().then(data => setTotal(data[0].vegosszeg))
+    getCartTotal().then(data => setTotal(data[0].vegosszeg ?? 0))
   }
+
+  const handleOrder = () => {
+    deleteCart().then(() => {
+      getCart().then((data) => setCart(data))
+      handleTotal()
+      setMessage("Köszönjük a rendelését!")
+    })
+  }
+
+  const navigate = useNavigate()
 
   return (
     <div className="flex flex-col gap-4 p-6 max-w-2xl mx-auto">
@@ -62,10 +74,14 @@ export const Cart = () => {
       <div className='flex flex-col'>
         <span>Total: {total}</span>
         <div className='grid grid-cols-2'>
-        <button>← Vásárlás folytatása</button>
-        <button>Megrendelés →</button>
+          <button className='btn btn-neutral' onClick={() => navigate("/products")}>← Vásárlás folytatása</button>
+          <button className='btn btn-neutral' onClick={() => handleOrder()} disabled={cart.length === 0}>Megrendelés →</button>
         </div>
       </div>
+      {cart.length === 0 && message === "" && (
+        <p>A kosár üres!</p>
+      )}
+      <MyMessage message={message} setMessage={setMessage}/> 
     </div>
   )
 }

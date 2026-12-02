@@ -57,8 +57,17 @@ export const deleteProduct = async (productId) => {
     return data;
 }
 
+export const deleteCart = async () => {
+    const response = await fetch(BASE_URL + "/cart", {
+        method: "DELETE"
+    })
+    const data = await response.json()
+    return data;
+}
+
 export const getCartTotal = async () => {
     const response = await fetch(BASE_URL + "/cart/total")
     const data = await response.json()
     return data;
 }
+
