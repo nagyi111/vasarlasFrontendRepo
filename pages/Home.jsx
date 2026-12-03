@@ -2,6 +2,7 @@ import React from 'react'
 import { getCategories } from '../src/utils'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { CategoryCard } from '../components/CategoryCard'
 
 export const Home = () => {
 
@@ -14,18 +15,14 @@ export const Home = () => {
   console.log(categories)
 
   return (
-    <div className='grid grid-cols-3 gap-4 p-4'>
-      {categories.map((category) => {
-        return (
-          <Link to={"/products/" + category.id} key={category.id}>
-            <div key={category.id} className='card bg-base-100 shadow-md'>
-              <span className='text-center'>{category.name}</span>
-              <img src={category.thumbnail} className='w-full h-50 object-contain' />
-            </div>
-          </Link>
-        )
-      })}
-    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-w-5xl mx-auto p-6">
+    {categories.map(category => (
+        <CategoryCard
+            key={category.id}
+            category={category}
+        />
+    ))}
+</div>
   )
 }
 

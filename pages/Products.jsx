@@ -1,17 +1,59 @@
 import React from 'react'
 import { useParams } from 'react-router'
 import { useState, useEffect } from 'react'
-import { getProductsByCategory, addToCart } from '../src/utils'
+import { getProductsByCategory, addToCart, getProduct, searchProducts } from '../src/utils'
+import { SearchForm } from '../components/SearchForm'
+import { useCart } from '../src/CartContext'
+import { ProductCard } from '../components/ProductCard'
 
 export const Products = () => {
+
 
   const { categId } = useParams()
 
   const [products, setProducts] = useState([])
+  const [searchText, setSearchText] = useState("")
+  const [hasSearched, setHasSearched] = useState(false)
+  const [searchError, setSearchError] = useState("")
+
+  const { refreshCart } = useCart()
 
   useEffect(() => {
-    getProductsByCategory(categId).then(data => setProducts(data))
+    setSearchText("")
+    setHasSearched(false)
+    setSearchError("")
+
+    if (categId !== undefined) {
+      getProductsByCategory(categId)
+        .then(data => setProducts(data))
+    } else {
+      getProduct()
+        .then(data => setProducts(data))
+    }
   }, [categId])
+
+  const handleSearch = () => {
+    if (searchText.trim() === "") {
+      return
+    }
+
+    setSearchError("")
+
+    searchProducts(searchText.trim()).then(data => {
+      setProducts(data)
+      setHasSearched(true)
+    }).catch(error => {
+      setSearchError(error.message)
+    })
+  }
+
+  const clearSearch = () => {
+    setSearchText("")
+    setHasSearched(false)
+    setSearchError("")
+
+    getProduct().then(data => setProducts(data))
+  }
 
   console.log(products)
 
@@ -19,29 +61,35 @@ export const Products = () => {
 
   return (
     <div className="flex flex-wrap justify-center gap-4 p-4 max-w-6xl mx-auto">
-      {products.map((product) => {
-        return (
-          <div key={product.id} className='card bg-base-100 shadow-md w-64'>
-            <img className="w-full h-48 object-contain p-2" src={product.thumbnail} />
-            <div className='card-body'>
-              <div className="flex justify-between items-center">
-                <span className="font-semibold">{product.title}</span>
-                <span className="text-purple-600 text-xs">{product.brand}</span>
-              </div>
-              <span className='text-sm'>{product.description}</span>
-              <div className='flex justify-between items-center text-sm mt-auto'>
-                <span>Price: {product.price}$</span>
-                <span className='text-purple-600'>Rating: {product.rating}</span>
-              </div>
-              <div className='flex justify-end'>
-                <button onClick={() => addToCart(product.id, 1).then(data => console.log(data))} className='btn btn-primary'>
-                  Kosárba
-                </button>
-              </div>
-            </div>
-          </div>
+      <h1 className="text-2xl font-bold text-center w-full">
+        {categId === undefined ? "Összes termék" : products[0]?.category_name}
+      </h1>
+      {categId === undefined && (
+        <SearchForm searchText={searchText} setSearchText={setSearchText} handleSearch={handleSearch}
+          clearSearch={clearSearch}
+        />
+      )}
+      {categId === undefined &&
+        hasSearched &&
+        products.length === 0 && (
+          <p className="text-center w-full">
+            Nincs találat!
+          </p>
         )
-      })}
+      }
+      {searchError !== "" && (
+        <div className="alert alert-error">
+          {searchError}
+        </div>
+      )}
+      {products.map(product => (
+        <ProductCard key={product.id}
+          product={product}
+          categId={categId}
+          refreshCart={refreshCart}
+        />
+      ))}
+
     </div>
   )
 }

@@ -71,3 +71,13 @@ export const getCartTotal = async () => {
     return data;
 }
 
+export const searchProducts = async (searchText) => {
+    const response = await fetch(BASE_URL + "/products/search?search=" + encodeURIComponent(searchText))
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error(data.msg)
+    }
+
+    return data
+}
